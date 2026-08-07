@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { 
   Clock, 
   CheckCircle2, 
@@ -30,10 +30,13 @@ export default function KanbanBoard({
   setSelectedPlatform
 }) {
 
-  // Platform options for filter
+  // Platform & Type options for filter
   const platforms = ['All Platforms', 'Unstop', 'LinkedIn', 'Email', 'Devpost', 'HackerRank'];
+  const types = ['All Types', 'Hackathons', 'Internships'];
 
-  // Filter events by search query & platform
+  const [selectedType, setSelectedType] = useState('All Types');
+
+  // Filter events by search query, platform & type (AND logic)
   const filteredEvents = events.filter(evt => {
     const matchesSearch = 
       evt.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -44,33 +47,59 @@ export default function KanbanBoard({
     const matchesPlatform = 
       selectedPlatform === 'All Platforms' || evt.platform === selectedPlatform;
 
-    return matchesSearch && matchesPlatform;
+    const matchesType = 
+      selectedType === 'All Types' || 
+      (selectedType === 'Hackathons' && evt.type?.toLowerCase().includes('hackathon')) ||
+      (selectedType === 'Internships' && evt.type?.toLowerCase().includes('intern'));
+
+    return matchesSearch && matchesPlatform && matchesType;
   });
 
   return (
     <div className="space-y-4">
       
       {/* Filter Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-900/60 p-3 rounded-2xl border border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-900/60 p-3 rounded-2xl border border-slate-800">
         
-        <div className="flex items-center gap-2 overflow-x-auto py-1 scrollbar-none">
-          <span className="text-xs font-semibold text-slate-400 shrink-0">Filter Platform:</span>
-          {platforms.map(p => (
-            <button
-              key={p}
-              onClick={() => setSelectedPlatform(p)}
-              className={`px-3 py-1 text-xs font-medium rounded-xl border transition-all shrink-0 ${
-                selectedPlatform === p
-                  ? 'bg-indigo-600 text-white border-indigo-500 shadow-sm'
-                  : 'bg-slate-800 text-slate-400 border-slate-700/60 hover:text-slate-200'
-              }`}
-            >
-              {p}
-            </button>
-          ))}
+        <div className="space-y-2">
+          {/* Row 1: Filter Platform */}
+          <div className="flex items-center gap-2 overflow-x-auto py-1 scrollbar-none">
+            <span className="text-xs font-semibold text-slate-400 shrink-0">Filter Platform:</span>
+            {platforms.map(p => (
+              <button
+                key={p}
+                onClick={() => setSelectedPlatform(p)}
+                className={`px-3 py-1 text-xs font-medium rounded-xl border transition-all shrink-0 ${
+                  selectedPlatform === p
+                    ? 'bg-indigo-600 text-white border-indigo-500 shadow-sm'
+                    : 'bg-slate-800 text-slate-400 border-slate-700/60 hover:text-slate-200'
+                }`}
+              >
+                {p}
+              </button>
+            ))}
+          </div>
+
+          {/* Row 2: Filter Type */}
+          <div className="flex items-center gap-2 overflow-x-auto py-1 scrollbar-none">
+            <span className="text-xs font-semibold text-slate-400 shrink-0">Filter Type:</span>
+            {types.map(t => (
+              <button
+                key={t}
+                onClick={() => setSelectedType(t)}
+                className={`px-3 py-1 text-xs font-medium rounded-xl border transition-all shrink-0 ${
+                  selectedType === t
+                    ? 'bg-indigo-600 text-white border-indigo-500 shadow-sm'
+                    : 'bg-slate-800 text-slate-400 border-slate-700/60 hover:text-slate-200'
+                }`}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
         </div>
 
-        <div className="text-xs text-slate-400 font-medium">
+        <div className="text-xs text-slate-400 font-medium shrink-0 self-end sm:self-center">
           Showing <span className="text-slate-100 font-bold">{filteredEvents.length}</span> opportunities
         </div>
 

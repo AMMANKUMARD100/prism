@@ -17,6 +17,7 @@ export default function Header({
   darkMode, 
   setDarkMode, 
   onOpenAddModal, 
+  onOpenAiAssistantModal,
   searchQuery, 
   setSearchQuery, 
   activeView, 
@@ -113,6 +114,15 @@ export default function Header({
               <Flame className="w-4 h-4 text-amber-400 fill-amber-400 animate-bounce" />
               <span>{streakCount} Day Streak</span>
             </div>
+
+            {/* AI Project Assistant Button */}
+            <button
+              onClick={onOpenAiAssistantModal}
+              className="flex items-center gap-2 px-3.5 py-2 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-xs rounded-xl shadow-lg shadow-amber-500/20 hover:shadow-amber-500/35 transition-all transform active:scale-95"
+            >
+              <Brain className="w-4 h-4 text-slate-950" />
+              <span className="hidden lg:inline">AI Project Assistant</span>
+            </button>
 
             {/* Add Event Button */}
             <button

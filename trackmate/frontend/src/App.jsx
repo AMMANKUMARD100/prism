@@ -8,6 +8,7 @@ import KanbanBoard from './components/KanbanBoard';
 import TimelineCalendarView from './components/TimelineCalendarView';
 import AddEventModal from './components/AddEventModal';
 import EventDetailModal from './components/EventDetailModal';
+import ProjectAiAssistantModal from './components/ProjectAiAssistantModal';
 import EmptyState from './components/EmptyState';
 import { INITIAL_EVENTS, INITIAL_MEMORY_PROFILE } from './data/mockData';
 
@@ -30,6 +31,7 @@ export default function App() {
 
   // Modal states
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isAiAssistantModalOpen, setIsAiAssistantModalOpen] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState(null);
 
   // Sync to localStorage
@@ -97,6 +99,15 @@ export default function App() {
     }
   };
 
+  const handleAddTasksToEvent = (eventId, newTasksArray) => {
+    setEvents(prev => prev.map(e => {
+      if (e.id === eventId) {
+        return { ...e, prepChecklist: [...(e.prepChecklist || []), ...newTasksArray] };
+      }
+      return e;
+    }));
+  };
+
   const handleAssignTask = (eventId, taskId, teammateName) => {
     setEvents(prev => prev.map(e => {
       if (e.id === eventId) {
@@ -138,6 +149,7 @@ export default function App() {
         darkMode={darkMode}
         setDarkMode={setDarkMode}
         onOpenAddModal={() => setIsAddModalOpen(true)}
+        onOpenAiAssistantModal={() => setIsAiAssistantModalOpen(true)}
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
         activeView={activeView}
@@ -197,6 +209,14 @@ export default function App() {
         onAddTask={handleAddTask}
         onUpdateStatus={handleUpdateStatus}
         onAssignTask={handleAssignTask}
+      />
+
+      {/* AI Project & Interview Assistant Modal */}
+      <ProjectAiAssistantModal
+        isOpen={isAiAssistantModalOpen}
+        onClose={() => setIsAiAssistantModalOpen(false)}
+        events={events}
+        onAddTasksToEvent={handleAddTasksToEvent}
       />
 
     </div>
